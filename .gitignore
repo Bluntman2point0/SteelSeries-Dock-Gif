@@ -1,0 +1,10 @@
+# Build output
+dist/
+*.exe
+!ggoled.exe
+!webp2gif.exe
+
+# Downloaded build tools
+.build-tools/
+ffmpeg.exe
+ffprobe.exe
