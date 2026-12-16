@@ -18,6 +18,7 @@ It is distributed as a **single self-contained executable** — `OLED Studio.exe
 ## Download and run
 
 1. Download `OLED Studio.exe` from the [latest release](../../releases/latest).
+   > GitHub replaces spaces with periods in release asset names, so the download may be shown as `OLED.Studio.exe`. It is the same file — rename it to `OLED Studio.exe` if you prefer.
 2. Put it anywhere you like (Desktop, Downloads, a USB stick — it does not need a special folder).
 3. Double-click it. The first launch unpacks the helper tools (about 200 MB) into `%TEMP%\OLED Studio`, so it may take a few seconds. Later launches are instant.
 4. Plug in the base station, then use the window as described in the Help section below.
