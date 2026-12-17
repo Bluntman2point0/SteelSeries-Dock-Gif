@@ -4,6 +4,8 @@
 
 It is distributed as a **single self-contained executable** — `OLED Studio.exe`. Everything it needs (the display driver, the WebP converter and FFmpeg/FFprobe) is embedded inside that one file. On first run it unpacks its tools into `%TEMP%\OLED Studio`; nothing is installed system-wide and no other downloads are required.
 
+![OLED Studio main window](docs/oled-studio.png)
+
 ---
 
 ## Requirements
