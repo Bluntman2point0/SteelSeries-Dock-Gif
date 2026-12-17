@@ -95,17 +95,23 @@ The compiler directives at the top of `OLED Studio.ahk` embed each binary as an 
 
 ## What is inside the executable
 
-| Component | Purpose |
-| --- | --- |
-| AutoHotkey 1.1.37.02 (Unicode 64-bit) | GUI and orchestration |
-| `ggoled.exe` | Writes images/GIFs/text to the Arctis Nova Pro OLED over HID |
-| `webp2gif.exe` | Converts WebP stills to GIF |
-| `ffmpeg.exe` / `ffprobe.exe` | Converts images/video to the 128×64 GIF format and counts frames |
+| Component | Purpose | Source / license |
+| --- | --- | --- |
+| AutoHotkey 1.1.37.02 (Unicode 64-bit) | GUI and orchestration | GPL v2 |
+| `ggoled.exe` v0.3.0 | Writes images/GIFs/text to the Arctis Nova Pro OLED over HID | [JerwuQu/ggoled](https://github.com/JerwuQu/ggoled), GPL-3.0 (see `third_party/ggoled/LICENSE`) |
+| `webp2gif.exe` | Converts WebP stills to GIF | .NET Framework helper |
+| `ffmpeg.exe` / `ffprobe.exe` | Converts images/video to the 128×64 GIF format and counts frames | FFmpeg, LGPL/GPL depending on build |
 
 No personal paths, usernames or machine-specific settings are baked into the executable. The only setting written is the chosen GIF folder under `HKCU\Software\OLED Studio` on the machine running it.
 
 ---
 
+## Attribution
+
+The Rust `ggoled.exe` bundled in OLED Studio is an unmodified build of the open-source project **[JerwuQu/ggoled](https://github.com/JerwuQu/ggoled)** at tag **v0.3.0**, built for Windows with the upstream `x86_64-pc-windows-gnu` CI workflow. It is licensed under the **GNU General Public License v3.0**; the full upstream license text is included at `third_party/ggoled/LICENSE`. Credit for that code belongs to its original author, not to this project.
+
+The AutoHotkey script in this repository is original work by this project. `build.ps1` obtains the official AutoHotkey toolchain and FFmpeg at build time from their own sources.
+
 ## License / credits
 
-AutoHotkey is licensed under the GNU GPL v2. FFmpeg is licensed under the LGPL/GPL depending on the build used. The helper binaries are redistributed with their licenses. This project itself is provided as-is, without warranty.
+AutoHotkey is licensed under the GNU GPL v2. FFmpeg is licensed under the LGPL/GPL depending on the build used. `ggoled` is GPL-3.0 (see above). Other bundled helper libraries keep their respective licenses. This project itself is provided as-is, without warranty.
