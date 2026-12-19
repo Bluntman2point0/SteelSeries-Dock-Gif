@@ -9,6 +9,8 @@ SetWorkingDir %A_ScriptDir%
 SetBatchLines -1
 AppName := "OLED Studio"
 RegRead, GifFolder, HKCU\Software\OLED Studio, GifFolder
+SessionDir := A_AppData "\OLED Studio"
+SessionFile := SessionDir "\session.txt"
 DriverDir := A_Temp "\OLED Studio"
 UnpackDriver("GGOLED_EXE", DriverDir "\ggoled.exe")
 UnpackDriver("WEBP2GIF_EXE", DriverDir "\webp2gif.exe")
@@ -81,15 +83,17 @@ Gui, Add, Progress, x%x% y74 w17 h8 vStripT%A_Index% Background%PanelRGB% -Smoot
 x := 24 + (A_Index - 1) * 19
 Gui, Add, Progress, x%x% y638 w17 h8 vStripB%A_Index% Background%PanelRGB% -Smooth, 100
 }
-Gui, Add, GroupBox, x24 y84 w620 h96 vG1,
+Gui, Add, GroupBox, x24 y84 w620 h104 vG1,
 Gui, Font, s11 Bold, Comic Sans MS
 Gui, Add, Text, x34 y86 w420 h18 +BackgroundTrans, File (drag & drop or browse)
 Gui, Font, s10, Segoe UI
 Gui, Add, Text, x40 y110 w588 h30 +Border Center vDropZone, Drop media here (up to 20 in the playlist)
 Gui, Add, Button, x40 y142 w110 h26 gBrowse, Browse...
-Gui, Add, Button, x155 y142 w100 h26 gClearDrop, Clear selection
-Gui, Add, Button, x260 y142 w140 h26 gSelectGifFolder, Select Gif Folder
-Gui, Add, Text, x405 y147 w225 h20 +BackgroundTrans vFolderLabel, %GifFolder%
+Gui, Add, Button, x155 y142 w70 h26 gSavePlaylist, Save
+Gui, Add, Button, x230 y142 w70 h26 gLoadPlaylist, Load
+Gui, Add, Button, x305 y142 w100 h26 gClearDrop, Clear selection
+Gui, Add, Button, x410 y142 w140 h26 gSelectGifFolder, Select Gif Folder
+Gui, Add, Text, x40 y162 w588 h20 +BackgroundTrans vFolderLabel, %GifFolder%
 Gui, Add, GroupBox, x24 y192 w620 h270 vG2,
 Gui, Font, s11 Bold, Comic Sans MS
 Gui, Add, Text, x34 y194 w420 h18 +BackgroundTrans, Series Playlist (up to 20) - plays in order
@@ -128,6 +132,8 @@ GuiControlGet, GB1Hwnd, Hwnd, G1
 GuiControlGet, GB2Hwnd, Hwnd, G2
 GuiControlGet, GB3Hwnd, Hwnd, G3
 SetTimer, FlowStrip, 120
+If FileExist(SessionFile)
+LoadPlaylistFrom(SessionFile, false)
 Gui, Show, w668 h650, %AppName%
 WinGet, GuiHwnd, ID, %AppName%
 GuiControlGet, hLV, Hwnd, PlaylistList
@@ -156,6 +162,8 @@ GuiClose:
 Gosub, StopAllPlayback
 FileRemoveDir, %FramesDir%, 1
 FileRemoveDir, %SeriesDir%, 1
+FileCreateDir, %SessionDir%
+SavePlaylistTo(SessionFile)
 ExitApp
 WM_DROPFILES(wParam, lParam)
 {
@@ -237,6 +245,53 @@ return InStr("|png|jpg|jpeg|bmp|ico|tif|tiff|", "|" ext "|") ? true : false
 }
 return false
 }
+SavePlaylistTo(file)
+{
+global PlaylistPath, PlaylistEach, PlaylistStill
+content := ""
+For i, p in PlaylistPath
+content .= PlaylistEach[i] "`t" (PlaylistStill[i] ? 1 : 0) "`t" p "`n"
+FileDelete, %file%
+FileAppend, %content%, %file%
+}
+LoadPlaylistFrom(file, showStatus := true)
+{
+global PlaylistPath, PlaylistEach, PlaylistStill
+PlaylistPath := [], PlaylistEach := [], PlaylistStill := []
+Loop, Read, %file%
+{
+line := A_LoopReadLine
+If (line = "")
+continue
+tab := InStr(line, A_Tab)
+If (!tab)
+continue
+each := SubStr(line, 1, tab - 1) + 0
+rest := SubStr(line, tab + 1)
+tab2 := InStr(rest, A_Tab)
+If (tab2)
+{
+still := SubStr(rest, 1, tab2 - 1) = "1"
+path := SubStr(rest, tab2 + 1)
+}
+Else
+{
+path := rest
+still := (SubStr(path, 1, 5) = "TEXT|") ? true : IsStillFile(path)
+}
+If (PlaylistPath.MaxIndex() >= 20)
+break
+PlaylistPath.Push(path)
+PlaylistEach.Push(each)
+PlaylistStill.Push(still)
+}
+RefreshPlaylist()
+If (showStatus)
+{
+cnt := PlaylistPath.MaxIndex()
+GuiControl,, Status, Loaded %cnt% playlist item(s) from %file%.
+}
+}
 RefreshPlaylist()
 {
 global PlaylistPath, PlaylistEach
@@ -308,6 +363,31 @@ PlaylistEach := []
 PlaylistStill := []
 RefreshPlaylist()
 GuiControl,, Status, Playlist cleared.
+return
+SavePlaylist:
+If (PlaylistPath.MaxIndex() < 1)
+{
+GuiControl,, Status, Playlist is empty, nothing to save.
+return
+}
+FileCreateDir, %SessionDir%
+FileSelectFile, f, S16, %SessionDir%\playlist.txt, Save playlist, Playlist files (*.txt)
+If (f = "")
+return
+SavePlaylistTo(f)
+GuiControl,, Status, Playlist saved: %f%
+return
+LoadPlaylist:
+FileSelectFile, f, 3, %SessionDir%, Load playlist, Playlist files (*.txt)
+If (f = "")
+return
+If (!FileExist(f))
+{
+GuiControl,, Status, File not found.
+return
+}
+Gosub, StopAllPlayback
+LoadPlaylistFrom(f, true)
 return
 EachSet:
 Gui, 1:Submit, NoHide
@@ -596,7 +676,7 @@ Run, %Cmd%,, Hide
 GuiControl,, Status, Normal SteelSeries display restored.
 return
 ShowHelp:
-helpMsg := "OLED Studio sends text, images, GIFs and video to the OLED display on the SteelSeries Arctis Nova Pro base station.`n`n1. Plug in the base station and make sure SteelSeries GG / Engine is installed.`n2. Add media: drag files onto the window or click Browse... (up to 20 items).`n3. Click Select Gif Folder to choose a folder for your GIFs (saved for next time).`n4. Arrange the playlist with Remove / Move Up / Move Down.`n5. Type text and click Add Text to show a message (Each Loop = seconds).`n6. Set FPS and Loops, then click Play Series. Loops = 0 repeats forever.`n7. Stop Playback ends playback; Clear / Restore reset the display.`n`nSupported: PNG, JPG, JPEG, BMP, ICO, TIFF, WebP, GIF, MP4, AVI, MOV, MKV, WEBM.`nAll required tools are bundled inside this single EXE - nothing else to install."
+helpMsg := "OLED Studio sends text, images, GIFs and video to the OLED display on the SteelSeries Arctis Nova Pro base station.`n`n1. Plug in the base station and make sure SteelSeries GG / Engine is installed.`n2. Add media: drag files onto the window or click Browse... (up to 20 items).`n3. Click Select Gif Folder to choose a folder for your GIFs (saved for next time).`n4. Arrange the playlist with Remove / Move Up / Move Down.`n5. Save / Load store the playlist to a file and read it back.`n6. The playlist is remembered automatically: it is restored the next time the app starts.`n7. Type text and click Add Text to show a message (Each Loop = seconds).`n8. Set FPS and Loops, then click Play Series. Loops = 0 repeats forever.`n9. Stop Playback ends playback; Clear / Restore reset the display.`n`nSupported: PNG, JPG, JPEG, BMP, ICO, TIFF, WebP, GIF, MP4, AVI, MOV, MKV, WEBM.`nAll required tools are bundled inside this single EXE - nothing else to install."
 MsgBox, 64, OLED Studio - Help, %helpMsg%
 return
 
