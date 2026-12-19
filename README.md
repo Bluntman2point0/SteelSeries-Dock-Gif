@@ -37,8 +37,9 @@ If Windows SmartScreen warns about an unsigned executable, choose **More info �
 | --- | --- |
 | **Drop media here** | Drag files here from Explorer, or click **Browse...** to pick them. Up to 20 items can be queued. |
 | **Select Gif Folder** | Choose the folder that **Browse...** starts in. This choice is remembered between runs (stored only in your user registry hive). |
+| **Save / Load** | Stores the whole Series Playlist (items, order and Each Loop values) to a file, or reads it back from one. |
 | **Clear selection** | Clears the current file selection (does not empty the playlist). |
-| **Series Playlist** | The queue of things to display, in order. |
+| **Series Playlist** | The queue of things to display, in order. It is remembered automatically: the playlist from your last session is restored the next time you open the app. |
 | **Remove / Move Up / Move Down / Clear All** | Reorder or empty the playlist. Select an item first. |
 | **Text + Add Text** | Type a message and add it to the playlist. |
 | **Each Loop** | How long an item is shown; see below. **Set** changes the selected item, **Set All** changes every item. |
@@ -53,6 +54,7 @@ If Windows SmartScreen warns about an unsigned executable, choose **More info �
 
 1. **Plug in** the base station and make sure the SteelSeries software is running.
 2. **Add media** — drag files onto the window or click **Browse...**. You can add images, GIFs, WebP files and video clips. Each added file becomes one playlist row.
+   Your playlist (items, order and Each Loop values) is saved automatically when you close the app and restored on the next launch, so you only set it up once. Use **Save** to keep a named copy and **Load** to bring one back.
 3. **Select a GIF folder** (optional) so the file browser opens where your animations live.
 4. **Add text** (optional) — type e.g. `HELLO!` and click **Add Text**. A text item is shown for a number of seconds.
 5. **Set timing** — select a playlist row, set **Each Loop**, and click **Set**. For a still image or text this is *seconds on screen*; for an animation/GIF/video it is how many times the animation is looped.
@@ -73,6 +75,7 @@ Images and WebP files are treated as stills; animated GIFs and videos are conver
 - **Nothing appears on the display** — make sure the base station is connected, SteelSeries software is running, and nothing else is currently using the display. Try **Restore** and then **Play Series** again.
 - **Slow first launch** — expected: the app is extracting the bundled FFmpeg tools (~200 MB) to `%TEMP%\OLED Studio`.
 - **Stopping everything** — **Stop Playback** stops the player; **Stop Tray App** closes the SteelSeries tray helper if it is interfering.
+- **Where the remembered playlist lives** — `%APPDATA%\OLED Studio\session.txt`, saved when the window is closed. Delete it to start with an empty playlist. Saved playlists (via **Save**) are plain text files you can put anywhere.
 
 ### Command line
 
