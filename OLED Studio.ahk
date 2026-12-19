@@ -83,17 +83,15 @@ Gui, Add, Progress, x%x% y74 w17 h8 vStripT%A_Index% Background%PanelRGB% -Smoot
 x := 24 + (A_Index - 1) * 19
 Gui, Add, Progress, x%x% y638 w17 h8 vStripB%A_Index% Background%PanelRGB% -Smooth, 100
 }
-Gui, Add, GroupBox, x24 y84 w620 h104 vG1,
+Gui, Add, GroupBox, x24 y84 w620 h96 vG1,
 Gui, Font, s11 Bold, Comic Sans MS
 Gui, Add, Text, x34 y86 w420 h18 +BackgroundTrans, File (drag & drop or browse)
 Gui, Font, s10, Segoe UI
 Gui, Add, Text, x40 y110 w588 h30 +Border Center vDropZone, Drop media here (up to 20 in the playlist)
 Gui, Add, Button, x40 y142 w110 h26 gBrowse, Browse...
-Gui, Add, Button, x155 y142 w70 h26 gSavePlaylist, Save
-Gui, Add, Button, x230 y142 w70 h26 gLoadPlaylist, Load
-Gui, Add, Button, x305 y142 w100 h26 gClearDrop, Clear selection
-Gui, Add, Button, x410 y142 w140 h26 gSelectGifFolder, Select Gif Folder
-Gui, Add, Text, x40 y162 w588 h20 +BackgroundTrans vFolderLabel, %GifFolder%
+Gui, Add, Button, x155 y142 w100 h26 gClearDrop, Clear selection
+Gui, Add, Button, x260 y142 w140 h26 gSelectGifFolder, Select Gif Folder
+Gui, Add, Text, x405 y147 w225 h20 +BackgroundTrans vFolderLabel, %GifFolder%
 Gui, Add, GroupBox, x24 y192 w620 h270 vG2,
 Gui, Font, s11 Bold, Comic Sans MS
 Gui, Add, Text, x34 y194 w420 h18 +BackgroundTrans, Series Playlist (up to 20) - plays in order
@@ -110,6 +108,8 @@ Gui, Add, Edit, x115 y406 w60 h22 vEachLoop, 1
 Gui, Add, Button, x185 y403 w60 h26 gEachSet, Set
 Gui, Add, Button, x250 y403 w70 h26 gEachSetAll, Set All
 Gui, Add, Button, x450 y403 w120 h28 gPlaySeries, Play Series
+Gui, Add, Button, x40 y432 w80 h26 gSavePlaylist, Save
+Gui, Add, Button, x125 y432 w80 h26 gLoadPlaylist, Load
 Gui, Add, GroupBox, x24 y476 w620 h72 vG3,
 Gui, Font, s11 Bold, Comic Sans MS
 Gui, Add, Text, x34 y478 w200 h18 +BackgroundTrans, Playback
@@ -248,11 +248,18 @@ return false
 SavePlaylistTo(file)
 {
 global PlaylistPath, PlaylistEach, PlaylistStill
-content := ""
+GuiControlGet, fps, , FPSValue
+GuiControlGet, loops, , LoopsValue
+content := "#OLED Studio playlist v2`n#fps`t" fps "`n#loops`t" loops "`n"
 For i, p in PlaylistPath
 content .= PlaylistEach[i] "`t" (PlaylistStill[i] ? 1 : 0) "`t" p "`n"
-FileDelete, %file%
-FileAppend, %content%, %file%
+tmp := file ".tmp"
+FileDelete, %tmp%
+FileAppend, %content%, %tmp%
+If (!FileExist(tmp))
+return false
+FileMove, %tmp%, %file%, 1
+return (ErrorLevel = 0)
 }
 LoadPlaylistFrom(file, showStatus := true)
 {
@@ -263,6 +270,20 @@ Loop, Read, %file%
 line := A_LoopReadLine
 If (line = "")
 continue
+If (SubStr(line, 1, 1) = "#")
+{
+tab := InStr(line, A_Tab)
+If (tab)
+{
+key := SubStr(line, 2, tab - 2)
+val := SubStr(line, tab + 1)
+If (key = "fps")
+GuiControl,, FPSValue, %val%
+Else If (key = "loops")
+GuiControl,, LoopsValue, %val%
+}
+continue
+}
 tab := InStr(line, A_Tab)
 If (!tab)
 continue
@@ -370,15 +391,22 @@ If (PlaylistPath.MaxIndex() < 1)
 GuiControl,, Status, Playlist is empty, nothing to save.
 return
 }
-FileCreateDir, %SessionDir%
-FileSelectFile, f, S16, %SessionDir%\playlist.txt, Save playlist, Playlist files (*.txt)
+startDir := (GifFolder = "") ? SessionDir : GifFolder
+FileCreateDir, %startDir%
+FileSelectFile, f, S16, %startDir%\playlist.txt, Save playlist, Playlist files (*.txt)
 If (f = "")
 return
-SavePlaylistTo(f)
+SplitPath, f,,, fExt
+If (fExt = "")
+f .= ".txt"
+If (SavePlaylistTo(f))
 GuiControl,, Status, Playlist saved: %f%
+Else
+GuiControl,, Status, Could not save playlist.
 return
 LoadPlaylist:
-FileSelectFile, f, 3, %SessionDir%, Load playlist, Playlist files (*.txt)
+startDir := (GifFolder = "") ? SessionDir : GifFolder
+FileSelectFile, f, 3, %startDir%, Load playlist, Playlist files (*.txt)
 If (f = "")
 return
 If (!FileExist(f))
@@ -676,7 +704,7 @@ Run, %Cmd%,, Hide
 GuiControl,, Status, Normal SteelSeries display restored.
 return
 ShowHelp:
-helpMsg := "OLED Studio sends text, images, GIFs and video to the OLED display on the SteelSeries Arctis Nova Pro base station.`n`n1. Plug in the base station and make sure SteelSeries GG / Engine is installed.`n2. Add media: drag files onto the window or click Browse... (up to 20 items).`n3. Click Select Gif Folder to choose a folder for your GIFs (saved for next time).`n4. Arrange the playlist with Remove / Move Up / Move Down.`n5. Save / Load store the playlist to a file and read it back.`n6. The playlist is remembered automatically: it is restored the next time the app starts.`n7. Type text and click Add Text to show a message (Each Loop = seconds).`n8. Set FPS and Loops, then click Play Series. Loops = 0 repeats forever.`n9. Stop Playback ends playback; Clear / Restore reset the display.`n`nSupported: PNG, JPG, JPEG, BMP, ICO, TIFF, WebP, GIF, MP4, AVI, MOV, MKV, WEBM.`nAll required tools are bundled inside this single EXE - nothing else to install."
+helpMsg := "OLED Studio sends text, images, GIFs and video to the OLED display on the SteelSeries Arctis Nova Pro base station.`n`n1. Plug in the base station and make sure SteelSeries GG / Engine is installed.`n2. Add media: drag files onto the window or click Browse... (up to 20 items).`n3. Click Select Gif Folder to choose a folder for your GIFs (saved for next time).`n4. Arrange the playlist with Remove / Move Up / Move Down.`n5. Save / Load store the playlist (with FPS and Loops) to a file and read it back.`n6. The playlist, FPS and Loops are remembered automatically and restored the next time the app starts.`n7. Type text and click Add Text to show a message (Each Loop = seconds).`n8. Set FPS and Loops, then click Play Series. Loops = 0 repeats forever.`n9. Stop Playback ends playback; Clear / Restore reset the display.`n`nSupported: PNG, JPG, JPEG, BMP, ICO, TIFF, WebP, GIF, MP4, AVI, MOV, MKV, WEBM.`nAll required tools are bundled inside this single EXE - nothing else to install."
 MsgBox, 64, OLED Studio - Help, %helpMsg%
 return
 
