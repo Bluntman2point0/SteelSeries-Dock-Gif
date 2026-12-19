@@ -37,9 +37,9 @@ If Windows SmartScreen warns about an unsigned executable, choose **More info â†
 | --- | --- |
 | **Drop media here** | Drag files here from Explorer, or click **Browse...** to pick them. Up to 20 items can be queued. |
 | **Select Gif Folder** | Choose the folder that **Browse...** starts in. This choice is remembered between runs (stored only in your user registry hive). |
-| **Save / Load** | Stores the whole Series Playlist (items, order and Each Loop values) to a file, or reads it back from one. |
+| **Save / Load** | Stores the whole Series Playlist (items, order and Each Loop values) plus the FPS and Loops settings to a file, or reads them back from one. The dialogs start in your selected GIF folder. |
 | **Clear selection** | Clears the current file selection (does not empty the playlist). |
-| **Series Playlist** | The queue of things to display, in order. It is remembered automatically: the playlist from your last session is restored the next time you open the app. |
+| **Series Playlist** | The queue of things to display, in order. It is remembered automatically: the playlist (and FPS/Loops) from your last session is restored the next time you open the app. |
 | **Remove / Move Up / Move Down / Clear All** | Reorder or empty the playlist. Select an item first. |
 | **Text + Add Text** | Type a message and add it to the playlist. |
 | **Each Loop** | How long an item is shown; see below. **Set** changes the selected item, **Set All** changes every item. |
